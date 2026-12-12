@@ -1,0 +1,27 @@
+{
+  "name": "disputes-desk",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Card chargeback desk for payment processors, built on Jira Service Management, Forge and Rovo.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "check": "npm run typecheck && npm test"
+  },
+  "dependencies": {
+    "@forge/api": "^8.6.0",
+    "@forge/bridge": "^7.5.0",
+    "@forge/kvs": "^2.1.4",
+    "@forge/react": "^12.6.1",
+    "@forge/resolver": "^2.0.2",
+    "react": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  }
+}

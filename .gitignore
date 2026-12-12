@@ -1,0 +1,11 @@
+node_modules/
+static/app/build/
+.forge/
+.env
+*.log
+.DS_Store
+coverage/
+
+# Private working notes
+PLAN.md
+SUBMISSION-NOTES.md

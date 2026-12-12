@@ -1,0 +1,128 @@
+# Disputes Desk: card chargeback handling for payment processors on Jira Service Management.
+app:
+  id: ari:cloud:ecosystem::app/7dfae0ec-b53f-4952-a911-143899d3264d
+  runtime:
+    name: nodejs24.x
+    memoryMB: 256
+    architecture: arm64
+
+modules:
+  jira:issuePanel:
+    - key: dispute-panel
+      resource: panel
+      render: native
+      resolver:
+        function: resolver
+      title: Chargeback
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+
+  jira:adminPage:
+    - key: disputes-settings
+      resource: settings
+      render: native
+      resolver:
+        function: resolver
+      title: Disputes Desk
+  jiraServiceManagement:queuePage:
+    - key: disputes-queue
+      resource: queue
+      render: native
+      resolver:
+        function: resolver
+      title: Disputes desk
+  jira:workflowValidator:
+    - key: submission-gate
+      name: Chargeback submission gate
+      description: Blocks submitting a chargeback response when evidence is missing,
+        the deadline has passed, or the approver prepared the response.
+      function: gate
+      projectTypes: [ 'company-managed', 'team-managed' ]
+
+  webtrigger:
+    - key: chargeback-intake
+      function: intake
+      response:
+        type: dynamic
+
+  rovo:agent:
+    - key: representment-drafter
+      name: Dispute Evidence Assistant
+      description: >-
+        Compares the evidence attached to a card dispute work item with the checklist for its
+        reason code, lists what is missing, and writes a draft summary for the disputes team
+        to review. The team makes every decision.
+      prompt: >-
+        You help a payment company's disputes team prepare card dispute cases in Jira Service Management.
+        Always call the get-dispute action first. Compare the evidence recorded on the work item with the
+        checklist for its reason code and say which items are present, waived or missing. When asked for a
+        draft, write a short summary the team can edit: the reason code, the deadline, and each piece of
+        evidence with where it came from. Only mention evidence that is recorded on the work item. If the
+        team asks you to save the draft, call the save-draft action with the text; it becomes an internal
+        note for review. You do not decide whether to contest, accept or submit a case; the team decides,
+        and the app's workflow checks apply.
+      conversationStarters:
+        - What evidence is still missing on this dispute?
+        - Draft a summary of this case for review
+      actions:
+        - get-dispute
+        - save-draft
+
+  action:
+    - key: get-dispute
+      name: Get dispute
+      function: getDispute
+      actionVerb: GET
+      description: Returns the chargeback on a Jira work item, its reason code,
+        deadlines and evidence status.
+      inputs:
+        issueKey:
+          title: Work item key
+          type: string
+          required: true
+          description: The Jira work item key of the dispute, such as CB-12.
+    - key: save-draft
+      name: Save draft summary
+      function: saveDraft
+      actionVerb: CREATE
+      description: Saves a draft summary on a card dispute work item as an internal note for the
+        disputes team to review and edit.
+      inputs:
+        issueKey:
+          title: Work item key
+          type: string
+          required: true
+          description: The Jira work item key of the dispute, such as CB-12.
+        draft:
+          title: Draft summary
+          type: string
+          required: true
+          description: The draft summary text for the team to review.
+
+  function:
+    - key: resolver
+      handler: index.resolver
+    - key: gate
+      handler: index.gate
+    - key: intake
+      handler: index.intake
+    - key: getDispute
+      handler: index.getDispute
+    - key: saveDraft
+      handler: index.saveDraft
+
+resources:
+  - key: panel
+    path: src/frontend/index.tsx
+  - key: queue
+    path: src/frontend/queue.tsx
+  - key: settings
+    path: src/frontend/settings.tsx
+
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - read:servicedesk-request
+    - write:servicedesk-request
+    - manage:servicedesk-customer
+    - storage:app
