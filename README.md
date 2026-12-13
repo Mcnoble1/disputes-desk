@@ -109,7 +109,7 @@ Deadlines are the scheme's response window for the stage. The submit-by date lea
   - `jiraServiceManagement:queuePage`: the queue page.
   - `jira:adminPage`: the settings page.
   - `rovo:agent` with two actions: `get-dispute` returns the worked-out checklist and deadlines, and `save-draft` saves an internal note and records that a draft exists, but never who prepared the response.
-- **Rules engine.** The rules live in `src/core` as pure functions: reason catalogue, deadlines, gate, intake parsing, queue summary and panel actions. They have 25 unit tests (`npm test`).
+- **Rules engine.** The rules live in `src/core` as pure functions: reason catalogue, deadlines, gate, intake parsing, queue summary and panel actions. They have 27 unit tests (`npm test`).
 
 ```bash
 npm install
@@ -121,5 +121,6 @@ forge install -p Jira -e development
 ## Limits
 
 - The gate runs on the transition you attach it to. People with workflow admin rights can still change the workflow.
+- If you uninstall and reinstall the app, Jira drops the gate from the workflow ("couldn't find validator submission-gate"). Remove the broken rule from Submit to scheme and add **Chargeback submission gate** again.
 - Deadlines are simplified (see above).
 - The queue page reads up to 1,000 cases from the chosen service space.
